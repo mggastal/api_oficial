@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia do Cliente — API Oficial do WhatsApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #E07832;
+    --orange-vivid: #F08030;
+    --orange-pale: rgba(224,120,50,0.12);
+    --navy: #192638;
+    --navy-mid: #243548;
+    --cream: #F9F7F4;
+    --stone: #EEEBE6;
+    --white: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #666;
+    --border: rgba(224,120,50,0.18);
+    --green: #25D366;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    background: var(--navy);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -180px; right: -180px;
+    width: 560px; height: 560px;
+    border-radius: 50%;
+    border: 1px solid rgba(224,120,50,0.10);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: 40px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    border: 1px solid rgba(224,120,50,0.07);
+    pointer-events: none;
+  }
+  .cover-wpp-bg {
+    position: absolute;
+    bottom: 60px; right: 80px;
+    opacity: 0.04;
+    pointer-events: none;
+  }
+  .cover-wpp-bg svg { width: 280px; height: 280px; }
+
+  .cover-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-bar {
+    width: 44px; height: 3px;
+    background: var(--orange);
+    margin-bottom: 48px;
+    animation: growBar 0.9s ease forwards;
+  }
+
+  .cover-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .cover-h1 {
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.35s forwards;
+    margin-bottom: 32px;
+  }
+  .cover-h1 .l1 {
+    display: block;
+    font-size: clamp(1.8rem, 3.8vw, 3.2rem);
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .cover-h1 .l2 {
+    display: block;
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    font-weight: 400;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.01em;
+    margin-top: 14px;
+    line-height: 1.35;
+  }
+  .cover-h1 .l2 .hl { color: var(--green); font-weight: 700; }
+
+  .cover-desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    max-width: 480px;
+    line-height: 1.85;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.5s forwards;
+    margin-bottom: 40px;
+  }
+
+  .cover-alert {
+    background: rgba(224,120,50,0.12);
+    border-left: 3px solid var(--orange);
+    padding: 18px 22px;
+    max-width: 520px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.65s forwards;
+  }
+  .cover-alert p {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.8;
+  }
+  .cover-alert strong { color: var(--orange); font-weight: 700; }
+
+  .cover-footer {
+    padding: 28px 80px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .cover-logo {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .cover-logo .midias { color: var(--white); font-weight: 300; }
+  .cover-year { font-size: 11px; letter-spacing: 0.2em; color: rgba(255,255,255,0.18); }
+
+  /* ── NAV / TOC ── */
+  .toc-wrap { background: var(--stone); border-bottom: 1px solid var(--border); }
+  .toc-inner {
+    max-width: 1120px; margin: 0 auto;
+    padding: 20px 80px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .toc-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--orange); margin-right: 10px;
+  }
+  .toc-link {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--muted); text-decoration: none;
+    padding: 5px 10px; border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc-link:hover { border-color: var(--border); color: var(--navy); }
+
+  /* ── COMMONS ── */
+  .section { padding: 80px 80px; max-width: 1120px; margin: 0 auto; }
+  .section-label {
+    font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+    font-weight: 800; color: var(--navy);
+    line-height: 1.15; margin-bottom: 20px;
+    letter-spacing: -0.01em;
+  }
+  .section-body {
+    font-size: 14.5px; font-weight: 300;
+    color: var(--muted); max-width: 640px; line-height: 1.9;
+  }
+  .hairline { width: calc(100% - 160px); height: 1px; background: var(--border); margin: 0 auto; }
+
+  /* ── WHAT IS ── */
+  .what-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    margin-top: 48px; background: var(--stone);
+  }
+  .what-card {
+    background: var(--white); padding: 36px 32px;
+    border-top: 3px solid var(--orange);
+  }
+  .what-card h3 {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px;
+  }
+  .what-card p { font-size: 13.5px; font-weight: 300; color: var(--muted); line-height: 1.9; }
+
+  /* ── BENEFITS (dark) ── */
+  .benefits-wrap { background: var(--navy); }
+  .benefits-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+  .benefits-inner .section-label { color: var(--orange); }
+  .benefits-inner .section-title { color: var(--white); }
+  .benefits-inner .section-body { color: rgba(255,255,255,0.70); }
+
+  .benefits-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; margin-top: 48px;
+    background: rgba(255,255,255,0.05);
+  }
+  .benefit-card {
+    background: var(--navy); padding: 36px 28px;
+    display: flex; flex-direction: column;
+    transition: background 0.25s; border-top: 2px solid transparent;
+  }
+  .benefit-card:hover { background: var(--navy-mid); border-top-color: var(--orange); }
+
+  .benefit-icon {
+    width: 42px; height: 42px;
+    background: var(--orange-pale); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .benefit-icon svg { width: 18px; height: 18px; stroke: var(--orange); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .benefit-card h3 {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--white); margin-bottom: 10px;
+  }
+  .benefit-card p { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.75); line-height: 1.85; }
+
+  /* ── COMPARISON ── */
+  .comparison-wrap { background: var(--white); }
+  .comparison-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+
+  .comp-alert {
+    background: var(--navy); padding: 28px 32px;
+    border-left: 3px solid var(--orange);
+    margin-bottom: 40px;
+  }
+  .comp-alert p { font-size: 13.5px; font-weight: 300; color: rgba(255,255,255,0.80); line-height: 1.85; }
+  .comp-alert strong { color: var(--orange); font-weight: 600; }
+
+  .comp-table { width: 100%; border-collapse: collapse; margin-top: 0; }
+  .comp-table th {
+    padding: 16px 20px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    background: var(--navy); color: rgba(255,255,255,0.55);
+    text-align: left;
+  }
+  .comp-table th:first-child { color: rgba(255,255,255,0.3); }
+  .comp-table th.official { color: var(--green); }
+  .comp-table td {
+    padding: 16px 20px; font-size: 13px; font-weight: 300;
+    color: var(--muted); line-height: 1.7;
+    border-bottom: 1px solid var(--border);
+  }
+  .comp-table td:first-child { font-weight: 600; color: var(--navy); font-size: 12px; }
+  .comp-table td.good { color: #1d7a45; font-weight: 500; }
+  .comp-table td.bad { color: #b83232; font-weight: 500; }
+  .comp-table td.warn { color: #c07020; font-weight: 500; }
+  .comp-table tr:hover td { background: var(--cream); }
+
+  /* ── RISKS (orange accent bg) ── */
+  .risks-wrap { background: var(--cream); }
+  .risks-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+
+  .risk-boxes { display: flex; flex-direction: column; gap: 2px; margin-top: 48px; }
+
+  .risk-box {
+    display: grid; grid-template-columns: 52px 1fr;
+    gap: 0 24px; align-items: start;
+    padding: 32px; background: var(--white);
+    border-left: 3px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .risk-box:hover { border-left-color: var(--orange); }
+  .risk-box.red { border-left-color: #c03030; }
+  .risk-box.red:hover { border-left-color: #a02020; }
+
+  .risk-num {
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--orange-vivid); opacity: 0.5;
+    padding-top: 4px; letter-spacing: -0.02em;
+  }
+  .risk-content h4 {
+    font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--navy); margin-bottom: 8px;
+  }
+  .risk-content p { font-size: 13.5px; font-weight: 300; color: var(--muted); line-height: 1.9; }
+
+  .signals-table { width: 100%; border-collapse: collapse; margin-top: 48px; }
+  .signals-table th {
+    padding: 14px 18px; font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    background: var(--navy); color: rgba(255,255,255,0.45);
+    text-align: left;
+  }
+  .signals-table td {
+    padding: 14px 18px; font-size: 13px; font-weight: 300;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .signals-table td:first-child { font-weight: 600; color: var(--text); font-size: 12.5px; }
+  .signals-table tr:hover td { background: var(--stone); }
+  .sev-warn { color: #c07020; font-weight: 600; }
+  .sev-red { color: #c03030; font-weight: 600; }
+  .sev-crit { color: #9b0000; font-weight: 700; }
+  .sev-dead { color: #555; font-weight: 700; }
+
+  .consequence-boxes {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; margin-top: 48px; background: var(--stone);
+  }
+  .cbox {
+    background: var(--white); padding: 32px 26px;
+    border-top: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .cbox:hover { border-top-color: var(--orange); }
+  .cbox-icon {
+    font-size: 1.6rem; margin-bottom: 14px; display: block;
+  }
+  .cbox h4 {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px;
+  }
+  .cbox ul { list-style: none; }
+  .cbox ul li {
+    font-size: 12.5px; font-weight: 300; color: var(--muted);
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: flex-start; line-height: 1.7;
+  }
+  .cbox ul li::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--orange); flex-shrink: 0; margin-top: 8px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-wrap { background: var(--navy); }
+  .how-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+  .how-inner .section-title { color: var(--white); }
+  .how-inner .section-body { color: rgba(255,255,255,0.70); }
+
+  .window-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(224,120,50,0.2);
+    padding: 32px; margin: 40px 0;
+  }
+  .window-box-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--orange); margin-bottom: 16px;
+  }
+  .window-box p { font-size: 13.5px; font-weight: 300; color: rgba(255,255,255,0.75); line-height: 1.9; }
+  .window-box strong { color: var(--white); font-weight: 600; }
+
+  .window-table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+  .window-table th {
+    padding: 14px 18px; font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.45);
+    text-align: left;
+  }
+  .window-table td {
+    padding: 14px 18px; font-size: 13px; font-weight: 300;
+    color: rgba(255,255,255,0.65); border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .window-table td.free { color: var(--green); font-weight: 600; }
+  .window-table td.paid { color: #f0a050; font-weight: 500; }
+
+  /* Opt-in section */
+  .optin-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    margin-top: 40px; background: rgba(255,255,255,0.05);
+  }
+  .optin-card {
+    background: var(--navy-mid); padding: 28px 24px;
+    display: flex; gap: 14px; align-items: flex-start;
+    transition: background 0.2s;
+  }
+  .optin-card:hover { background: rgba(255,255,255,0.06); }
+  .optin-num {
+    font-size: 1.1rem; font-weight: 900; color: var(--orange-vivid);
+    opacity: 0.6; flex-shrink: 0; padding-top: 2px;
+  }
+  .optin-card p { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.75); line-height: 1.8; }
+
+  /* Message types */
+  .msgtypes-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px; margin-top: 48px; background: rgba(255,255,255,0.05);
+  }
+  .msgtype-card {
+    background: var(--navy); padding: 32px 24px;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .msgtype-card:hover { background: var(--navy-mid); }
+  .msgtype-card.mk:hover { border-bottom-color: var(--orange); }
+  .msgtype-card.ut:hover { border-bottom-color: #4a90d9; }
+  .msgtype-card.au:hover { border-bottom-color: #9b59b6; }
+  .msgtype-card.sv:hover { border-bottom-color: var(--green); }
+
+  .msgtype-emoji { font-size: 1.6rem; margin-bottom: 14px; display: block; }
+  .msgtype-card h3 {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--white); margin-bottom: 8px;
+  }
+  .msgtype-card p { font-size: 12.5px; font-weight: 300; color: rgba(255,255,255,0.65); line-height: 1.8; margin-bottom: 14px; }
+  .msgtype-tags { display: flex; flex-direction: column; gap: 4px; }
+  .msgtype-tag {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: rgba(255,255,255,0.35);
+    padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .msgtype-tag.free { color: var(--green); }
+
+  /* ── COSTS (orange bg) ── */
+  .costs-wrap { background: linear-gradient(140deg, #B85510 0%, var(--orange) 55%, #F08A40 100%); }
+  .costs-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+  .costs-inner .section-label { color: rgba(255,255,255,0.55); }
+  .costs-inner .section-title { color: var(--white); }
+  .costs-inner .section-body { color: rgba(255,255,255,0.80); }
+
+  .costs-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    margin-top: 48px; background: rgba(0,0,0,0.1);
+  }
+  .cost-card { background: rgba(255,255,255,0.14); backdrop-filter: blur(4px); padding: 40px 32px; }
+  .cost-label { font-size: 9px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 20px; }
+
+  .price-table { width: 100%; border-collapse: collapse; }
+  .price-table th {
+    padding: 12px 16px; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(255,255,255,0.45); text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .price-table td {
+    padding: 13px 16px; font-size: 13px; font-weight: 300;
+    color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .price-table td:first-child { font-weight: 600; }
+  .price-table td.free { color: var(--green); font-weight: 600; }
+
+  .sim-box { background: rgba(0,0,0,0.15); padding: 32px; margin-top: 2px; }
+  .sim-box h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.55); margin-bottom: 24px; }
+  .sim-table { width: 100%; border-collapse: collapse; }
+  .sim-table th {
+    padding: 12px 14px; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.40); text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .sim-table td {
+    padding: 12px 14px; font-size: 12.5px; font-weight: 300;
+    color: rgba(255,255,255,0.80); border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .sim-table td:first-child { font-weight: 500; }
+  .sim-table tr.total td { font-weight: 700; color: var(--white); border-top: 2px solid rgba(255,255,255,0.2); border-bottom: none; }
+
+  .costs-insight {
+    background: rgba(0,0,0,0.20); padding: 28px 32px;
+    margin-top: 2px; border-left: 3px solid rgba(255,255,255,0.3);
+  }
+  .costs-insight p { font-size: 13.5px; font-weight: 300; color: rgba(255,255,255,0.85); line-height: 1.9; }
+  .costs-insight strong { color: var(--white); font-weight: 700; }
+
+  /* ── REQUIREMENTS ── */
+  .req-wrap { background: var(--white); }
+  .req-inner { max-width: 1120px; margin: 0 auto; padding: 80px; }
+
+  .req-steps { display: flex; flex-direction: column; gap: 2px; margin-top: 48px; }
+  .req-step {
+    display: grid; grid-template-columns: 56px 44px 1fr;
+    gap: 0 20px; align-items: start;
+    padding: 32px; background: var(--cream);
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .req-step:hover { border-left-color: var(--orange); background: var(--white); }
+
+  .req-num { font-size: 1.5rem; font-weight: 900; color: var(--orange-vivid); opacity: 0.55; padding-top: 2px; }
+  .req-icon {
+    width: 40px; height: 40px; background: var(--orange-pale);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+  .req-icon svg { width: 17px; height: 17px; stroke: var(--orange); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .req-text h4 {
+    font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--navy); margin-bottom: 6px;
+  }
+  .req-text p { font-size: 13.5px; font-weight: 300; color: var(--muted); line-height: 1.85; }
+
+  .req-summary {
+    background: var(--stone); padding: 32px; margin-top: 2px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+  }
+  .req-sum-item {
+    display: flex; gap: 10px; align-items: center;
+    font-size: 12.5px; font-weight: 400; color: var(--navy);
+  }
+  .req-sum-item::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); flex-shrink: 0;
+  }
+
+  /* ── CLOSING ── */
+  .closing-wrap { background: var(--navy); padding: 80px; }
+  .closing-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .closing-inner .section-title { color: var(--white); }
+  .closing-inner .section-body { color: rgba(255,255,255,0.75); margin-top: 16px; }
+
+  .closing-cta {
+    background: var(--orange);
+    padding: 28px 32px; margin-top: 28px; display: inline-block;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--white); text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .closing-cta:hover { opacity: 0.88; }
+
+  .contact-items { display: flex; flex-direction: column; gap: 10px; }
+  .contact-item {
+    display: flex; align-items: center; gap: 14px; padding: 18px 20px;
+    border: 1px solid rgba(224,120,50,0.2);
+    background: rgba(255,255,255,0.04);
+    transition: background 0.2s; text-decoration: none;
+  }
+  .contact-item:hover { background: rgba(255,255,255,0.08); }
+  .contact-ico {
+    width: 36px; height: 36px; background: var(--orange);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .contact-ico.wpp { background: var(--green); }
+  .contact-ico svg { width: 15px; height: 15px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .contact-item span { font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.85); }
+
+  /* ── FOOTER ── */
+  footer { background: #111C28; padding: 28px 80px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-logo { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange); }
+  .footer-logo .midias { color: rgba(255,255,255,0.4); font-weight: 300; }
+  footer p { font-size: 9.5px; letter-spacing: 0.12em; color: rgba(255,255,255,0.18); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes growBar { from { width: 0; } to { width: 44px; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 800px) {
+    .cover-inner, .cover-footer, .toc-inner { padding: 40px 28px; }
+    .section, .benefits-inner, .comparison-inner, .risks-inner, .how-inner, .costs-inner, .req-inner { padding: 52px 28px; }
+    .closing-wrap { padding: 52px 28px; }
+    footer { padding: 24px 28px; flex-direction: column; gap: 10px; }
+    .hairline { width: calc(100% - 56px); }
+    .what-grid, .optin-grid, .costs-grid, .closing-inner { grid-template-columns: 1fr; }
+    .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .msgtypes-grid { grid-template-columns: 1fr 1fr; }
+    .consequence-boxes { grid-template-columns: 1fr; }
+    .req-summary { grid-template-columns: 1fr 1fr; }
+    .req-step { grid-template-columns: 44px 38px 1fr; gap: 0 12px; }
+    .cover-wpp-bg { display: none; }
+  }
+  @media (max-width: 480px) {
+    .benefits-grid, .msgtypes-grid { grid-template-columns: 1fr; }
+    .req-summary { grid-template-columns: 1fr; }
+    .comp-table, .price-table, .sim-table, .window-table, .signals-table { font-size: 12px; }
+    .comp-table th, .comp-table td, .price-table th, .price-table td,
+    .sim-table th, .sim-table td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── COVER ── -->
+<div class="cover">
+  <div class="cover-wpp-bg">
+    <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12.001 2C6.478 2 2 6.478 2 12.001c0 1.788.475 3.47 1.302 4.924L2 22l5.232-1.278A9.947 9.947 0 0012.001 22C17.523 22 22 17.522 22 12.001 22 6.478 17.523 2 12.001 2zm4.994 13.986c-.214.601-1.246 1.147-1.714 1.196-.424.044-.96.063-1.549-.097-.358-.1-.817-.234-1.401-.457-2.458-.961-4.059-3.405-4.184-3.563-.122-.158-.991-1.316-.991-2.509 0-1.194.625-1.782.846-2.026.222-.244.483-.304.644-.304.16 0 .322.001.464.008.148.007.348-.056.545.416.203.486.689 1.677.749 1.8.061.123.1.267.02.43-.08.162-.122.263-.241.405-.12.142-.252.317-.359.424-.12.119-.245.25-.105.49.14.242.622 1.027 1.335 1.664.917.817 1.69 1.069 1.932 1.19.242.12.383.1.524-.06.142-.162.609-.71.77-.954.162-.243.325-.202.547-.122.222.08 1.41.666 1.652.787.243.122.402.182.463.283.06.102.06.588-.154 1.189z"/>
+    </svg>
+  </div>
+  <div class="cover-inner">
+    <div class="cover-bar"></div>
+    <p class="cover-tag">Guia do Cliente · 2026</p>
+    <div class="cover-h1">
+      <span class="l1">API Oficial do WhatsApp</span>
+      <span class="l2">Fornecida pela <span class="hl">Meta</span></span>
+    </div>
+    <p class="cover-desc">O que é, por que usar, quais os riscos e o que você precisa saber para proteger sua empresa e escalar seu atendimento com segurança.</p>
+    <div class="cover-alert">
+      <p><strong>⚠️ Atualização Importante da Meta —</strong> A partir de 15 de janeiro de 2026, a Meta intensificou o monitoramento de conexões não oficiais. Ferramentas que simulam o WhatsApp Web passaram a ser bloqueadas definitivamente.</p>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <div class="cover-logo">GRIGOLETTI <span class="midias">MÍDIAS</span></div>
+    <span class="cover-year">Abril de 2026</span>
+  </div>
+</div>
+
+<!-- ── TOC ── -->
+<div class="toc-wrap">
+  <div class="toc-inner">
+    <span class="toc-label">Índice</span>
+    <a class="toc-link" href="#o-que-e">1. O que é</a>
+    <a class="toc-link" href="#beneficios">2. Benefícios</a>
+    <a class="toc-link" href="#comparativo">3. Comparativo</a>
+    <a class="toc-link" href="#riscos">4. Riscos</a>
+    <a class="toc-link" href="#como-funciona">5. Como Funciona</a>
+    <a class="toc-link" href="#custos">6. Custos</a>
+    <a class="toc-link" href="#requisitos">7. Requisitos</a>
+  </div>
+</div>
+
+<!-- ── 1. O QUE É ── -->
+<section class="section" id="o-que-e">
+  <p class="section-label">01 — Fundamentos</p>
+  <h2 class="section-title">O que é a API Oficial<br>do WhatsApp (Meta)?</h2>
+  <p class="section-body">O WhatsApp pessoal foi criado para conversas individuais. Quando sua empresa cresce e precisa atender centenas de clientes ao mesmo tempo, mandar mensagens um a um deixa de funcionar. A Meta criou a solução certa para isso.</p>
+  <div class="what-grid">
+    <div class="what-card">
+      <h3>A solução da Meta</h3>
+      <p>Para empresas que precisam escalar o atendimento, a Meta criou uma versão exclusiva: a API Oficial do WhatsApp Business. Ela permite conectar o WhatsApp diretamente aos seus sistemas de atendimento, de forma autorizada e segura — com o respaldo total da Meta.</p>
+    </div>
+    <div class="what-card">
+      <h3>O que "API" significa na prática</h3>
+      <p>"API" é apenas um termo técnico. Na prática: a Meta construiu uma estrutura oficial que permite sistemas externos — como plataformas de atendimento, CRMs e ferramentas de automação — se comunicarem com o WhatsApp de forma controlada, dentro das regras, sem riscos.</p>
+    </div>
+    <div class="what-card">
+      <h3>O que fica possível</h3>
+      <p>Com a API oficial, sua empresa pode atender centenas de clientes ao mesmo tempo, criar respostas automáticas, organizar filas de atendimento, integrar com CRMs e muito mais — tudo com a permissão e o respaldo da Meta.</p>
+    </div>
+    <div class="what-card">
+      <h3>Quem precisa disso?</h3>
+      <p>Qualquer empresa que usa WhatsApp como canal de vendas ou atendimento e cresce acima da capacidade de resposta manual. Especialmente negócios com tráfego pago ativo, equipes de atendimento ou fluxos de automação que dependem de volume de mensagens.</p>
+    </div>
+  </div>
+</section>
+
+<div class="hairline"></div>
+
+<!-- ── 2. BENEFÍCIOS ── -->
+<div class="benefits-wrap" id="beneficios">
+  <div class="benefits-inner">
+    <p class="section-label">02 — Vantagens</p>
+    <h2 class="section-title">Benefícios da API Oficial</h2>
+    <p class="section-body">Usar a API oficial não é apenas uma questão de seguir as regras — é uma decisão estratégica que traz vantagens concretas para o seu negócio.</p>
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>Atendimento que nunca para</h3>
+        <p>A API oficial funciona nos servidores da Meta — os mesmos que mantêm o WhatsApp para 2 bilhões de pessoas. Sem quedas, sem instabilidade, sem celular que precisa ficar ligado.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3>Vários atendentes, um número</h3>
+        <p>Toda a sua equipe pode atender pelo mesmo número ao mesmo tempo, usando uma plataforma de atendimento. Chega de passar o celular de mão em mão ou ter múltiplos números.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <h3>Automação com segurança</h3>
+        <p>Crie respostas automáticas, chatbots e fluxos de atendimento de forma totalmente aprovada pela Meta — sem risco de bloqueio por uso de automação não autorizada.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+        <h3>Credibilidade verificada</h3>
+        <p>Seu número aparece com o perfil empresarial verificado pela Meta. O cliente sabe que está falando com uma empresa séria — o que aumenta a taxa de resposta e confiança.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <h3>Proteção de dados (LGPD)</h3>
+        <p>Toda a comunicação é criptografada e protegida pela infraestrutura da Meta, mantendo sua empresa em conformidade com a LGPD — sem trafegar dados de clientes em servidores de terceiros desconhecidos.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <h3>Menor custo por lead</h3>
+        <p>Testes com tráfego pago mostraram que a aquisição de leads com a API oficial tende a ser mais barata. Respostas rápidas e fluxos estruturados impactam positivamente o desempenho das campanhas Meta.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. COMPARATIVO ── -->
+<div class="comparison-wrap" id="comparativo">
+  <div class="comparison-inner">
+    <p class="section-label">03 — Comparativo</p>
+    <h2 class="section-title">API Oficial vs.<br>Conexão via QR Code</h2>
+    <div class="comp-alert">
+      <p><strong>🚫 O que é uma conexão não oficial?</strong> Qualquer integração do WhatsApp feita por meio de ferramentas de terceiros — CRMs, plataformas de atendimento, softwares de automação — que se conectam via QR Code, sem autorização da Meta. A ferramenta "espelha" o WhatsApp Web, operando como uma cópia não autorizada. <strong>Isso viola diretamente os Termos de Serviço da Meta e coloca seu número em risco permanente de bloqueio.</strong></p>
+    </div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Comparação</th>
+          <th class="official">✅ API Oficial (Meta)</th>
+          <th>❌ QR Code (Não Oficial)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Permitida pela Meta?</td>
+          <td class="good">Sim — totalmente autorizada.</td>
+          <td class="bad">Não — viola os Termos de Serviço.</td>
+        </tr>
+        <tr>
+          <td>Risco de perder o número?</td>
+          <td class="good">Reduzido em 90% em relação ao uso não oficial.</td>
+          <td class="bad">Altíssimo — bloqueio a qualquer momento, sem aviso.</td>
+        </tr>
+        <tr>
+          <td>Estabilidade?</td>
+          <td class="good">Funciona nos servidores da Meta.</td>
+          <td class="bad">Depende de um celular ligado e conectado à internet.</td>
+        </tr>
+        <tr>
+          <td>Atendentes simultâneos?</td>
+          <td class="good">Ilimitado.</td>
+          <td class="bad">Máximo de 4 a 5 conexões ao mesmo tempo.</td>
+        </tr>
+        <tr>
+          <td>Recursos novos?</td>
+          <td class="good">Botões, listas, pagamentos, catálogos.</td>
+          <td class="bad">Sem acesso — fica desatualizado.</td>
+        </tr>
+        <tr>
+          <td>Aparência do número?</td>
+          <td class="good">Perfil empresarial verificado.</td>
+          <td class="warn">WhatsApp Business comum, sem verificação oficial.</td>
+        </tr>
+        <tr>
+          <td>Custo?</td>
+          <td class="good">Transparente — paga por mensagem enviada.</td>
+          <td class="warn">Geralmente sem custo por mensagem, com risco oculto de bloqueio permanente.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hairline"></div>
+
+<!-- ── 4. RISCOS ── -->
+<div class="risks-wrap" id="riscos">
+  <div class="risks-inner">
+    <p class="section-label">04 — Riscos</p>
+    <h2 class="section-title">Os riscos de usar<br>APIs não oficiais</h2>
+    <p class="section-body">Usar ferramentas não oficiais pode parecer uma boa ideia no curto prazo. Mas os riscos são sérios e podem comprometer toda a operação da sua empresa.</p>
+
+    <div class="risk-boxes">
+      <div class="risk-box">
+        <div class="risk-num">01</div>
+        <div class="risk-content">
+          <h4>A corrida das atualizações — e quem sempre perde</h4>
+          <p>Os softwares não oficiais precisam "imitar" o WhatsApp Web para funcionar. A Meta atualiza o WhatsApp regularmente, muitas vezes alterando a forma de interpretar essas movimentações. Provedores não oficiais demoram para acompanhar — e nesse intervalo (dias ou semanas) a Meta identifica todos os números que não se atualizaram e os marca como suspeitos. Não é uma questão de "se" — é uma questão de "quando".</p>
+        </div>
+      </div>
+      <div class="risk-box">
+        <div class="risk-num">02</div>
+        <div class="risk-content">
+          <h4>Comportamentos que aceleram o bloqueio</h4>
+          <p>Mensagens automáticas repetitivas, disparos em massa, dezenas de atendimentos simultâneos via QR Code, crescimento repentino sem aquecimento do número e muitos bloqueios de clientes — todos esses comportamentos acionam imediatamente os alertas de segurança da Meta.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-label" style="margin-top:52px">Sinais de que o bloqueio está chegando</p>
+    <table class="signals-table">
+      <thead>
+        <tr>
+          <th>Sinal</th>
+          <th>O que significa</th>
+          <th>Gravidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Restrição ao conectar o QR Code</td>
+          <td>O sistema detectou uso suspeito e impede nova conexão.</td>
+          <td class="sev-warn">⚠️ Alerta inicial</td>
+        </tr>
+        <tr>
+          <td>Restrição automática ao conectar</td>
+          <td>O número é bloqueado imediatamente ao tentar conectar via QR Code.</td>
+          <td class="sev-red">🔴 Grave</td>
+        </tr>
+        <tr>
+          <td>Restrição por 12 horas</td>
+          <td>O número fica suspenso por 12h — sem enviar nem receber mensagens.</td>
+          <td class="sev-red">🔴 Grave</td>
+        </tr>
+        <tr>
+          <td>Restrição por 24 horas</td>
+          <td>Suspensão de 24h. Reincidência aumenta muito a chance de bloqueio definitivo.</td>
+          <td class="sev-red">🔴 Muito grave</td>
+        </tr>
+        <tr>
+          <td>Restrições em sequência (menos de 24h)</td>
+          <td>Padrão crítico — indica que o bloqueio definitivo está próximo.</td>
+          <td class="sev-crit">🚨 Crítico</td>
+        </tr>
+        <tr>
+          <td>Bloqueio definitivo do número</td>
+          <td>O número é permanentemente banido do WhatsApp.</td>
+          <td class="sev-dead">💀 Irreversível</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="section-label" style="margin-top:52px">Consequências reais do bloqueio</p>
+    <div class="consequence-boxes">
+      <div class="cbox">
+        <span class="cbox-icon">🚨</span>
+        <h4>Banimento do número</h4>
+        <ul>
+          <li>Perda de todo o histórico de conversas com clientes.</li>
+          <li>O número pode não conseguir mais ser registrado no WhatsApp.</li>
+          <li>Todos os atendimentos em andamento são interrompidos imediatamente.</li>
+          <li>Você precisa avisar todos os contatos que mudou de número — do zero.</li>
+        </ul>
+      </div>
+      <div class="cbox">
+        <span class="cbox-icon">⚖️</span>
+        <h4>Violação da LGPD</h4>
+        <ul>
+          <li>Ao usar APIs não oficiais, dados de clientes trafegam por servidores desconhecidos sem garantia de proteção.</li>
+          <li>Multa de até 2% do faturamento bruto anual (limitado a R$ 50 milhões por infração).</li>
+          <li>Ações judiciais movidas pelos próprios clientes.</li>
+          <li>Dano grave e duradouro à reputação da empresa.</li>
+        </ul>
+      </div>
+      <div class="cbox">
+        <span class="cbox-icon">⚙️</span>
+        <h4>Instabilidade técnica</h4>
+        <ul>
+          <li>Qualquer atualização da Meta pode quebrar tudo sem aviso prévio.</li>
+          <li>Seu atendimento pode cair no meio de uma campanha ativa.</li>
+          <li>Não há suporte técnico oficial — você fica na mão.</li>
+          <li>Recursos novos do WhatsApp (botões, pagamentos) nunca chegam.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 5. COMO FUNCIONA ── -->
+<div class="how-wrap" id="como-funciona">
+  <div class="how-inner">
+    <p class="section-label" style="color:var(--orange)">05 — Funcionamento</p>
+    <h2 class="section-title">Como Funciona<br>a API Oficial</h2>
+    <p class="section-body">A Meta criou regras claras para garantir que as empresas usem o WhatsApp de forma responsável — sem spam, protegendo a experiência do usuário.</p>
+
+    <p class="section-label" style="margin-top:48px">A Janela de 24 Horas — A regra mais importante</p>
+    <p style="font-size:13.5px;font-weight:300;color:rgba(255,255,255,0.70);line-height:1.9;max-width:620px;margin-top:12px;">Toda vez que um cliente manda mensagem para a sua empresa, uma janela se abre por 24 horas. Enquanto essa janela está aberta, você pode responder livremente — sem custo adicional. Quando ela fecha, a única forma de entrar em contato é usando um Template aprovado pela Meta.</p>
+
+    <div class="window-box">
+      <p class="window-box-label">⏱️ Exemplo do dia a dia</p>
+      <p>Um cliente mandou mensagem <strong>hoje ao meio-dia</strong>. Você tem até <strong>amanhã ao meio-dia</strong> para responder livremente, sem custo de template. Se não responder nesse período, precisará usar um Template aprovado — que tem custo. Assim que o cliente responder (seja ao Template ou a qualquer mensagem), <strong>uma nova janela de 24 horas se abre automaticamente.</strong></p>
+    </div>
+
+    <table class="window-table">
+      <thead>
+        <tr>
+          <th>Situação</th>
+          <th>O que você pode fazer</th>
+          <th>Custo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cliente mandou mensagem há menos de 24h</td>
+          <td>Responder livremente, qualquer conteúdo</td>
+          <td class="free">Gratuito</td>
+        </tr>
+        <tr>
+          <td>Nenhuma mensagem do cliente nas últimas 24h</td>
+          <td>Apenas Template aprovado pela Meta</td>
+          <td class="paid">Cobrado por mensagem</td>
+        </tr>
+        <tr>
+          <td>Você quer iniciar a conversa do zero</td>
+          <td>Apenas Template aprovado pela Meta</td>
+          <td class="paid">Cobrado por mensagem</td>
+        </tr>
+        <tr>
+          <td>Cliente respondeu ao Template</td>
+          <td>Janela de 24h reabre — mensagens livres</td>
+          <td class="free">Gratuito</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="section-label" style="margin-top:56px">Opt-in — A autorização do cliente</p>
+    <p style="font-size:13.5px;font-weight:300;color:rgba(255,255,255,0.70);line-height:1.9;max-width:620px;margin-top:12px;margin-bottom:24px;">Opt-in é o registro de que o cliente autorizou expressamente receber mensagens da sua empresa pelo WhatsApp. Não basta ter o número — a Meta exige que exista um registro claro dessa concordância. Formas práticas de coletar o opt-in:</p>
+    <div class="optin-grid">
+      <div class="optin-card">
+        <div class="optin-num">01</div>
+        <p>Formulário no site com caixinha de seleção: "Aceito receber mensagens pelo WhatsApp."</p>
+      </div>
+      <div class="optin-card">
+        <div class="optin-num">02</div>
+        <p>Mensagem de boas-vindas onde o cliente confirma interesse em continuar recebendo contato.</p>
+      </div>
+      <div class="optin-card">
+        <div class="optin-num">03</div>
+        <p>QR Code em material impresso que leva o cliente a confirmar o cadastro digitalmente.</p>
+      </div>
+      <div class="optin-card">
+        <div class="optin-num">04</div>
+        <p>Durante uma compra online: "Quero receber atualizações do meu pedido pelo WhatsApp."</p>
+      </div>
+    </div>
+
+    <p class="section-label" style="margin-top:56px">Tipos de Mensagens</p>
+    <div class="msgtypes-grid">
+      <div class="msgtype-card mk">
+        <span class="msgtype-emoji">📢</span>
+        <h3>Marketing</h3>
+        <p>Vender, promover e engajar. Ofertas, cupons, lançamentos, newsletters, convites para eventos.</p>
+        <div class="msgtype-tags">
+          <span class="msgtype-tag">Aprovação da Meta</span>
+          <span class="msgtype-tag">Opt-in obrigatório</span>
+          <span class="msgtype-tag">Custo mais elevado</span>
+        </div>
+      </div>
+      <div class="msgtype-card ut">
+        <span class="msgtype-emoji">🔔</span>
+        <h3>Utilidade</h3>
+        <p>Informar o cliente sobre algo que ele mesmo iniciou. Confirmação de pedido, rastreio, lembretes.</p>
+        <div class="msgtype-tags">
+          <span class="msgtype-tag">Aprovação da Meta</span>
+          <span class="msgtype-tag">Opt-in implícito aceito</span>
+          <span class="msgtype-tag">Custo intermediário</span>
+        </div>
+      </div>
+      <div class="msgtype-card au">
+        <span class="msgtype-emoji">🔐</span>
+        <h3>Autenticação</h3>
+        <p>Confirmar identidade. Código OTP, recuperação de senha, confirmação de login.</p>
+        <div class="msgtype-tags">
+          <span class="msgtype-tag">Aprovação da Meta</span>
+          <span class="msgtype-tag">Formato fixo</span>
+          <span class="msgtype-tag">Custo mais baixo</span>
+        </div>
+      </div>
+      <div class="msgtype-card sv">
+        <span class="msgtype-emoji">💬</span>
+        <h3>Serviço</h3>
+        <p>Atender o cliente que entrou em contato. Responder dúvidas, resolver problemas, suporte livre.</p>
+        <div class="msgtype-tags">
+          <span class="msgtype-tag">Sem aprovação necessária</span>
+          <span class="msgtype-tag">Janela de 24h</span>
+          <span class="msgtype-tag free">100% Gratuita</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 6. CUSTOS ── -->
+<div class="costs-wrap" id="custos">
+  <div class="costs-inner">
+    <p class="section-label">06 — Investimento</p>
+    <h2 class="section-title">Estrutura de Custos</h2>
+    <p class="section-body">Desde julho de 2025, a Meta cobra por mensagem de template entregue. As mensagens dentro da janela de 24 horas (serviço) são sempre gratuitas. As primeiras 1.000 conversas iniciadas pelo cliente são gratuitas todo mês.</p>
+    <div class="costs-grid">
+      <div class="cost-card">
+        <p class="cost-label">Tabela de preços — Brasil (USD/mensagem)</p>
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Quem inicia</th>
+              <th>USD</th>
+              <th>≈ BRL*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>📢 Marketing</td>
+              <td>Empresa</td>
+              <td>US$ 0,0625</td>
+              <td>≈ R$ 0,37</td>
+            </tr>
+            <tr>
+              <td>🔔 Utilidade</td>
+              <td>Empresa</td>
+              <td>US$ 0,0080</td>
+              <td>≈ R$ 0,05</td>
+            </tr>
+            <tr>
+              <td>🔐 Autenticação</td>
+              <td>Empresa</td>
+              <td>US$ 0,0315</td>
+              <td>≈ R$ 0,19</td>
+            </tr>
+            <tr>
+              <td>💬 Serviço</td>
+              <td>Cliente</td>
+              <td>—</td>
+              <td class="free">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size:10px;color:rgba(255,255,255,0.40);margin-top:12px;font-style:italic;">* Câmbio aprox. R$ 5,90/USD. Cobrança sempre em USD.</p>
+      </div>
+      <div class="cost-card">
+        <p class="cost-label">Gratuidade — As primeiras 1.000 conversas do mês</p>
+        <p style="font-size:13px;font-weight:300;color:rgba(255,255,255,0.80);line-height:1.85;">Todo mês, a Meta oferece gratuitamente as primeiras 1.000 conversas iniciadas pelo próprio cliente (mensagens de serviço). Para empresas em fase inicial, isso significa que o custo pode ser praticamente zero no atendimento receptivo.</p>
+        <p style="font-size:11.5px;color:rgba(255,255,255,0.50);line-height:1.8;margin-top:14px;"><strong style="color:rgba(255,255,255,0.70);">Atenção:</strong> Templates de marketing, utilidade e autenticação enviados pela empresa não entram nessa franquia — são cobrados desde a primeira mensagem.</p>
+      </div>
+    </div>
+
+    <div class="sim-box">
+      <h3>Simulação real: 1.000 leads por mês</h3>
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>Tipo de uso</th>
+            <th>Volume</th>
+            <th>Custo unitário</th>
+            <th>Total (USD)</th>
+            <th>Total (BRL)*</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Atendimento receptivo (leads que entram em contato)</td>
+            <td>1.000 conversas</td>
+            <td>Gratuito (franquia)</td>
+            <td>US$ 0,00</td>
+            <td>R$ 0,00</td>
+          </tr>
+          <tr>
+            <td>Mensagens de utilidade (50% dos leads)</td>
+            <td>500 mensagens</td>
+            <td>US$ 0,0080</td>
+            <td>US$ 4,00</td>
+            <td>≈ R$ 23,60</td>
+          </tr>
+          <tr>
+            <td>Mensagens de marketing (30% dos leads)</td>
+            <td>300 mensagens</td>
+            <td>US$ 0,0625</td>
+            <td>US$ 18,75</td>
+            <td>≈ R$ 110,63</td>
+          </tr>
+          <tr class="total">
+            <td>TOTAL DO MÊS</td>
+            <td>1.800 mensagens</td>
+            <td>—</td>
+            <td>US$ 22,75</td>
+            <td>≈ R$ 134,23</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="costs-insight">
+      <p>💡 <strong>O que essa simulação mostra?</strong> Para 1.000 leads por mês, o custo direto com a API oficial é de aproximadamente <strong>R$ 134</strong>. Comparando com o risco de usar uma API não oficial: um único bloqueio definitivo pode custar muito mais — em clientes perdidos, tempo de recuperação e dano à reputação. <strong>O investimento na API oficial se paga rapidamente.</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 7. REQUISITOS ── -->
+<div class="req-wrap" id="requisitos">
+  <div class="req-inner">
+    <p class="section-label">07 — Implementação</p>
+    <h2 class="section-title">Requisitos para usar<br>a API Oficial na sua empresa</h2>
+    <p class="section-body">Para implementar a API oficial, sua empresa precisa atender a alguns requisitos básicos. O processo pode ser concluído em poucos dias úteis.</p>
+
+    <div class="req-steps">
+      <div class="req-step">
+        <div class="req-num">01</div>
+        <div class="req-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="req-text">
+          <h4>Conta no Meta Business Manager</h4>
+          <p>O "painel de controle" da Meta para empresas. Totalmente gratuito e fácil de criar em business.facebook.com. Centraliza todos os ativos de anúncios, páginas e a conta do WhatsApp Business.</p>
+        </div>
+      </div>
+      <div class="req-step">
+        <div class="req-num">02</div>
+        <div class="req-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg></div>
+        <div class="req-text">
+          <h4>Número de telefone exclusivo</h4>
+          <p>O número não pode estar em uso no WhatsApp comum ou no WhatsApp Business padrão. Pode ser um chip novo ou uma linha VoIP — dedicado exclusivamente para a API.</p>
+        </div>
+      </div>
+      <div class="req-step">
+        <div class="req-num">03</div>
+        <div class="req-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="req-text">
+          <h4>Verificação da empresa na Meta</h4>
+          <p>A Meta solicita informações básicas da empresa (CNPJ, site, documentos) para confirmar que é um negócio legítimo. Geralmente leva de 1 a 5 dias úteis para ser concluída.</p>
+        </div>
+      </div>
+      <div class="req-step">
+        <div class="req-num">04</div>
+        <div class="req-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <div class="req-text">
+          <h4>Plataforma ou sistema para usar a API</h4>
+          <p>Você precisará de uma plataforma de atendimento (como um CRM de WhatsApp) ou de uma equipe técnica para integrar diretamente. Existem diversas opções no mercado — podemos indicar as mais adequadas para o seu perfil.</p>
+        </div>
+      </div>
+      <div class="req-step">
+        <div class="req-num">05</div>
+        <div class="req-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+        <div class="req-text">
+          <h4>Templates de mensagens aprovados</h4>
+          <p>Para iniciar conversas ou contatar clientes fora da janela de 24h, os modelos de mensagem precisam passar pela aprovação da Meta antes de serem usados. O processo costuma ser rápido para mensagens dentro das diretrizes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="req-summary">
+      <div class="req-sum-item">Meta Business Manager (gratuito)</div>
+      <div class="req-sum-item">Número de telefone exclusivo</div>
+      <div class="req-sum-item">Verificação da empresa junto à Meta</div>
+      <div class="req-sum-item">Plataforma ou sistema para a API</div>
+      <div class="req-sum-item">Templates aprovados para mensagens ativas</div>
+      <div class="req-sum-item">1 a 5 dias úteis para configuração</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CLOSING ── -->
+<div class="closing-wrap">
+  <div class="closing-inner">
+    <div>
+      <p class="section-label" style="color:var(--orange)">Nossa Recomendação</p>
+      <h2 class="section-title">Use sempre a<br>API Oficial.</h2>
+      <p class="section-body">É a única forma legal, segura e sustentável de usar o WhatsApp como canal de comunicação da sua empresa. O custo de usar uma API não oficial vai muito além do financeiro: é o risco de perder seu número, seu histórico de clientes, sua reputação — e ainda enfrentar multas pela LGPD.</p>
+      <p class="section-body" style="margin-top:14px;">Com a API oficial, você tem previsibilidade de custos, atendimento estável, proteção jurídica e a tranquilidade de operar dentro das regras. <strong style="color:rgba(255,255,255,0.9);">Uma migração de emergência após um bloqueio custa muito mais do que fazer certo desde o início.</strong></p>
+      <a class="closing-cta" href="https://wa.me/5553991750788" target="_blank">Falar com nossa equipe →</a>
+    </div>
+    <div class="contact-items">
+      <a class="contact-item" href="mailto:matheusgastal@gmail.com">
+        <div class="contact-ico">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <span>matheusgastal@gmail.com</span>
+      </a>
+      <a class="contact-item" href="https://wa.me/5553991750788" target="_blank">
+        <div class="contact-ico wpp">
+          <svg viewBox="0 0 24 24" fill="white"><path d="M12.001 2C6.478 2 2 6.478 2 12.001c0 1.788.475 3.47 1.302 4.924L2 22l5.232-1.278A9.947 9.947 0 0012.001 22C17.523 22 22 17.522 22 12.001 22 6.478 17.523 2 12.001 2zm4.994 13.986c-.214.601-1.246 1.147-1.714 1.196-.424.044-.96.063-1.549-.097-.358-.1-.817-.234-1.401-.457-2.458-.961-4.059-3.405-4.184-3.563-.122-.158-.991-1.316-.991-2.509 0-1.194.625-1.782.846-2.026.222-.244.483-.304.644-.304.16 0 .322.001.464.008.148.007.348-.056.545.416.203.486.689 1.677.749 1.8.061.123.1.267.02.43-.08.162-.122.263-.241.405-.12.142-.252.317-.359.424-.12.119-.245.25-.105.49.14.242.622 1.027 1.335 1.664.917.817 1.69 1.069 1.932 1.19.242.12.383.1.524-.06.142-.162.609-.71.77-.954.162-.243.325-.202.547-.122.222.08 1.41.666 1.652.787.243.122.402.182.463.283.06.102.06.588-.154 1.189z"/></svg>
+        </div>
+        <span>(53) 99175-0788 — WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">GRIGOLETTI <span class="midias">MÍDIAS</span></div>
+  <p>Guia do Cliente — API Oficial do WhatsApp · 2026</p>
+</footer>
+
+</body>
+</html>
